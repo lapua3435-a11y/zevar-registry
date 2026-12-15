@@ -1,0 +1,64 @@
+name: Review and scan mod submission
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: mod-submission-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: contains(github.event.issue.labels.*.name, 'mod-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+      REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate
+        id: validate
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 tools/process_submission.py validate
+
+      - name: ClamAV scan
+        if: steps.validate.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          for i in 1 2 3; do sudo freshclam --quiet && break || sleep 10; done
+          set +e
+          clamscan --recursive --infected --max-filesize=5M work/scan > work/clamav.log 2>&1
+          code=$?
+          case "$code" in
+            0) echo clean > work/clamav.status ;;
+            1) echo infected > work/clamav.status ;;
+            *) echo error > work/clamav.status ;;
+          esac
+          cat work/clamav.log
+          exit 0
+
+      - name: VirusTotal scan
+        if: steps.validate.outputs.ok == 'true'
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+          VT_MAX_DETECTIONS: "0"
+        run: python3 tools/process_submission.py vt
+
+      - name: Finalize
+        if: always()
+        run: python3 tools/process_submission.py finalize

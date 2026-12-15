@@ -1,0 +1,17 @@
+name: Submit a Mod
+title: "[Mod] "
+labels: ["mod-submission"]
+body:
+  - type: textarea
+    id: mod
+    attributes:
+      label: Mod data
+    validations:
+      required: true
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Confirmation
+      options:
+        - label: I agree that the submitted code will be publicly readable and distributed.
+          required: true
