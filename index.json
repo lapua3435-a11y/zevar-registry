@@ -13,7 +13,7 @@
       ],
       "sha256": "660ec0b8dbddaaf79789780415c98e94f4caae71d090ecc12b68e242f4779f05",
       "file": "mods/dr-lapua-s-liquid-glass-shader-mod.json",
-      "reviewed": false,
+      "reviewed": true,
       "updated": "2026-12-15",
       "submitter": "zevar-relay-market[bot]"
     }
