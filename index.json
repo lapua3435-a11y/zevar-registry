@@ -1,5 +1,21 @@
 {
   "format": "zevar-bar-mod-index",
   "version": 1,
-  "mods": []
+  "mods": [
+    {
+      "id": "dr-lapua-s-liquid-glass-shader-mod",
+      "name": "Dr.Lapua's Liquid Glass Shader Mod",
+      "author": "Dr.Lapua",
+      "version": "1.0.0",
+      "description": "",
+      "perms": [
+        "dynamic"
+      ],
+      "sha256": "2dd8d91dd88640edf62374c70f70c8552b07a0ba9eb00ba93835dd23c23b922d",
+      "file": "mods/dr-lapua-s-liquid-glass-shader-mod.json",
+      "reviewed": false,
+      "updated": "2026-12-15",
+      "submitter": "zevar-relay-market[bot]"
+    }
+  ]
 }
